@@ -3495,8 +3495,17 @@
         "asyncMdnAllowedHosts": {
           "kind": "parameter",
           "type": "string",
-          "description": "Comma separated list of host names an asynchronous MDN may be delivered to. The delivery address is chosen by the sender of the AS2 message, so this is the list of hosts the operator vouches for. When set, an asynchronous MDN whose delivery address names a host outside the list is refused, and the configured mdnUserName/mdnPassword/mdnAccessToken are attached only to a host on the list. When not set, the MDN is still delivered to the sender-supplied address but no credentials are attached.",
+          "description": "Comma separated list of hosts an asynchronous MDN may be delivered to. The delivery address is chosen by the sender of the AS2 message, so this is the list of destinations the operator vouches for. Each entry is a host with an optional port in host:port form; an IPv6 literal is written in square brackets, as in a URL, optionally followed by :port. A bare-host entry (for example partner.example) matches only the default port (80), so a non-default port is listed explicitly (for example partner.example:8443). When set, an asynchronous MDN whose delivery address is not on the list is refused, and the configured mdnUserName/mdnPassword/mdnAccessToken are attached only to an address on the list. When not set, the MDN is still delivered to the sender-supplied address but no credentials are attached. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each apply their own list.",
           "title": "Async Mdn Allowed Hosts",
+          "required": false,
+          "deprecated": false
+        },
+        "asyncMdnRequireHttps": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether an asynchronous MDN may only be delivered over https. The delivery address, including its scheme, is chosen by the sender of the AS2 message; by default only http is accepted (TLS delivery of asynchronous MDNs is not yet implemented). When set to true, an asynchronous MDN whose delivery address does not use https is refused, before the connection is opened and before the configured mdnUserName/mdnPassword/mdnAccessToken are attached, so the credentials are never sent in cleartext to a sender-chosen address. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each apply their own value.",
+          "title": "Async Mdn Require Https",
           "required": false,
           "deprecated": false
         },
@@ -3557,7 +3566,7 @@
         "mdnAccessToken": {
           "kind": "parameter",
           "type": "string",
-          "description": "The access token that is used by the server when it sends an async MDN.",
+          "description": "The access token that is used by the server when it sends an async MDN. The option applies to the consumer endpoint it is set on, like mdnUserName.",
           "title": "Mdn Access Token",
           "required": false,
           "deprecated": false
@@ -3565,7 +3574,7 @@
         "mdnPassword": {
           "kind": "parameter",
           "type": "string",
-          "description": "The password that is used by the server for basic authentication when it sends an async MDN.",
+          "description": "The password that is used by the server for basic authentication when it sends an async MDN. The option applies to the consumer endpoint it is set on, like mdnUserName.",
           "title": "Mdn Password",
           "required": false,
           "deprecated": false
@@ -3573,7 +3582,7 @@
         "mdnUserName": {
           "kind": "parameter",
           "type": "string",
-          "description": "The user-name that is used by the server for basic authentication when it sends an async MDN. If options for basic authentication and bearer authentication are both set then basic authentication takes precedence.",
+          "description": "The user-name that is used by the server for basic authentication when it sends an async MDN. If options for basic authentication and bearer authentication are both set then basic authentication takes precedence. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each send their async MDNs with their own values.",
           "title": "Mdn User Name",
           "required": false,
           "deprecated": false
@@ -3840,7 +3849,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "To enable streaming to send data as multiple text fragments.",
+          "description": "Whether the consumer receives messages as a stream: a text message as a java.io.Reader and a binary message as a java.io.InputStream, instead of a String or a byte array. The producer does not use this option.",
           "title": "Use Streaming",
           "required": false,
           "deprecated": false
@@ -6575,7 +6584,7 @@
         "queryString": {
           "kind": "parameter",
           "type": "string",
-          "description": "The SQL query to run. Except for simple queries, prefer setting this as the body of the Exchange or as a header using Athena2Constants.QUERY_STRING to avoid having to deal with URL encoding issues.",
+          "description": "The SQL query to run. The CamelAwsAthenaQueryString header takes precedence over this option, and the message body is used as the query only when neither the header nor this option is set. Except for simple queries, prefer setting the query in the header or as the body of the Exchange to avoid having to deal with URL encoding issues.",
           "title": "Query String",
           "required": false,
           "deprecated": false
@@ -16872,7 +16881,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -21337,6 +21346,15 @@
           "required": false,
           "deprecated": false
         },
+        "allowedTransports": {
+          "kind": "parameter",
+          "type": "string",
+          "defaultValue": "websocket,long-polling",
+          "description": "A comma-separated list of transport names allowed by the CometD server (e.g. websocket, long-polling, callback-polling). callback-polling is the JSONP transport mechanism. This option applies to the shared CometD server on the host and port; the first endpoint to configure the server sets this value.",
+          "title": "Allowed Transports",
+          "required": false,
+          "deprecated": false
+        },
         "baseResource": {
           "kind": "parameter",
           "type": "string",
@@ -21523,6 +21541,15 @@
           "defaultValue": "*",
           "description": "The origins domain that support to cross, if the crosssOriginFilterOn is true",
           "title": "Allowed Origins",
+          "required": false,
+          "deprecated": false
+        },
+        "allowedTransports": {
+          "kind": "parameter",
+          "type": "string",
+          "defaultValue": "websocket,long-polling",
+          "description": "A comma-separated list of transport names allowed by the CometD server (e.g. websocket, long-polling, callback-polling). callback-polling is the JSONP transport mechanism. This option applies to the shared CometD server on the host and port; the first endpoint to configure the server sets this value.",
+          "title": "Allowed Transports",
           "required": false,
           "deprecated": false
         },
@@ -22566,7 +22593,7 @@
           "kind": "parameter",
           "type": "integer",
           "defaultValue": "10",
-          "description": "Gets the maximum number of messages as a limit to poll at each polling. Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a negative number to set it as unlimited.",
+          "description": "Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a negative number to set it as unlimited.",
           "title": "Max Messages Per Poll",
           "required": false,
           "deprecated": false
@@ -34558,7 +34585,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -36384,7 +36411,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -37468,7 +37495,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -38826,7 +38853,7 @@
         "encoding": {
           "kind": "parameter",
           "type": "string",
-          "description": "To use the given encoding when getting a git commit file",
+          "description": "The charset of the content of the file for the getCommitFile producer (the default charset of the JVM if not set)",
           "title": "Encoding",
           "required": false,
           "deprecated": false
@@ -39575,7 +39602,7 @@
           "kind": "parameter",
           "type": "integer",
           "defaultValue": "10",
-          "description": "Max results to be returned",
+          "description": "Maximum number of events returned per Google Calendar API page. With syncFlow\u003dfalse and considerLastUpdate\u003dtrue, each poll reads all pages; otherwise each poll reads one page.",
           "title": "Max Results",
           "required": false,
           "deprecated": false
@@ -44345,7 +44372,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "If set to true the whole Exchange will be transfered. If header or body contains not serializable objects, they will be skipped.",
+          "description": "If set to true the whole Exchange will be transfered. If header or body contains not serializable objects, they will be skipped. Set it on both the producer and the consumer: the producer puts the whole Exchange on the queue, and the consumer restores its headers and exchange properties. A consumer without it takes only the body.",
           "title": "Transfer Exchange",
           "required": false,
           "deprecated": false
@@ -64573,6 +64600,31 @@
           "title": "Session Timeout",
           "required": false,
           "deprecated": false
+        },
+        "certificateValidator": {
+          "kind": "parameter",
+          "type": "object",
+          "description": "A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance.",
+          "title": "Certificate Validator",
+          "required": false,
+          "deprecated": false
+        },
+        "trustAllCertificates": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured.",
+          "title": "Trust All Certificates",
+          "required": false,
+          "deprecated": false
+        },
+        "trustListDirectory": {
+          "kind": "parameter",
+          "type": "string",
+          "description": "The directory holding the trust list used to validate the certificate of the OPC UA server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist. Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application URI of the server certificate are checked. A certificate issued by a CA is refused when the trust list holds no CRL of that CA; an empty CRL is enough. A server certificate that does not chain up to a trusted certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked.",
+          "title": "Trust List Directory",
+          "required": false,
+          "deprecated": false
         }
       }
     },
@@ -64886,6 +64938,31 @@
           "type": "integer",
           "description": "Session timeout in milliseconds",
           "title": "Session Timeout",
+          "required": false,
+          "deprecated": false
+        },
+        "certificateValidator": {
+          "kind": "parameter",
+          "type": "object",
+          "description": "A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance.",
+          "title": "Certificate Validator",
+          "required": false,
+          "deprecated": false
+        },
+        "trustAllCertificates": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured.",
+          "title": "Trust All Certificates",
+          "required": false,
+          "deprecated": false
+        },
+        "trustListDirectory": {
+          "kind": "parameter",
+          "type": "string",
+          "description": "The directory holding the trust list used to validate the certificate of the OPC UA server, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist. Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application URI of the server certificate are checked. A certificate issued by a CA is refused when the trust list holds no CRL of that CA; an empty CRL is enough. A server certificate that does not chain up to a trusted certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked.",
+          "title": "Trust List Directory",
           "required": false,
           "deprecated": false
         }
@@ -65289,6 +65366,15 @@
           ],
           "description": "Only used for TCP and if textline\u003dtrue. Sets the text line delimiter to use. If none provided, Camel will use DEFAULT. This delimiter is used to mark the end of text.",
           "title": "Textline Delimiter",
+          "required": false,
+          "deprecated": false
+        },
+        "hostnameVerification": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether to check that the certificate of the server matches the host Camel connects to, when SSL is used by the producer, or by the consumer in client mode. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for.",
+          "title": "Hostname Verification",
           "required": false,
           "deprecated": false
         },
@@ -65999,7 +66085,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -67421,6 +67507,15 @@
           "required": false,
           "deprecated": false
         },
+        "hostnameVerification": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether the producer checks that the certificate of the server matches the host it connects to, when SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for.",
+          "title": "Hostname Verification",
+          "required": false,
+          "deprecated": false
+        },
         "sslContextParameters": {
           "kind": "parameter",
           "type": "object",
@@ -68084,7 +68179,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Specifies that all communication with MongoDB instances should use TLS. Supersedes the ssl option. Default: false",
+          "description": "Specifies that all communication with MongoDB instances should use TLS. Supersedes the ssl option. Applies to the client the endpoint creates when hosts is set. Default: false",
           "title": "Tls",
           "required": false,
           "deprecated": false
@@ -69833,7 +69928,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and log it at WARN level.",
+          "description": "Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and log it at WARN level. The connection headers (CamelNettyRemoteAddress, CamelNettyLocalAddress, CamelNettyChannelHandlerContext, CamelNettySSLSession and the CamelNettySSLClientCert headers) and the CamelNettyRemoteAddress and CamelNettyChannel exchange properties are always the ones of the receiving side: the connection it accepted is the source of truth, and these values are never taken from the transferred exchange.",
           "title": "Transfer Exchange",
           "required": false,
           "deprecated": false
@@ -70681,7 +70776,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and log it at WARN level.",
+          "description": "Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and log it at WARN level. The connection headers (CamelNettyRemoteAddress, CamelNettyLocalAddress, CamelNettyChannelHandlerContext, CamelNettySSLSession and the CamelNettySSLClientCert headers) and the CamelNettyRemoteAddress and CamelNettyChannel exchange properties are always the ones of the receiving side: the connection it accepted is the source of truth, and these values are never taken from the transferred exchange.",
           "title": "Transfer Exchange",
           "required": false,
           "deprecated": false
@@ -77535,6 +77630,23 @@
           "title": "Lazy Start Producer",
           "required": false,
           "deprecated": false
+        },
+        "hostnameVerification": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether to check that the certificate of the broker matches the host Camel connects to, with pulsarssl://. When disabled, any certificate trusted by the client is accepted, whatever host it was issued for. Not used when a pulsarClient is given.",
+          "title": "Hostname Verification",
+          "required": false,
+          "deprecated": false
+        },
+        "tlsTrustCertsFilePath": {
+          "kind": "parameter",
+          "type": "string",
+          "description": "The path of a PEM file with the certificates of the certificate authorities to trust, for a broker on pulsarssl:// whose certificate is not signed by an authority that the JVM trusts. Not used when a pulsarClient is given.",
+          "title": "Tls Trust Certs File Path",
+          "required": false,
+          "deprecated": false
         }
       }
     },
@@ -82525,7 +82637,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -84885,7 +84997,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete.",
+          "description": "Sets whether to eagerly add the filename to the idempotent repository or wait until the exchange is complete. Does not apply with an idempotent read lock (readLock\u003didempotent, idempotent-changed or idempotent-rename), which adds the filename when it acquires the lock.",
           "title": "Idempotent Eager",
           "required": false,
           "deprecated": false
@@ -85473,7 +85585,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Sessions can be lazily created to avoid exceptions, if the SMSC is not available when the Camel producer is started. Camel will check the in message headers \u0027CamelSmppSystemId\u0027 and \u0027CamelSmppPassword\u0027 of the first exchange. If they are present, Camel will use these data to connect to the SMSC.",
+          "description": "Sessions can be lazily created to avoid exceptions, if the SMSC is not available when the Camel producer is started. The session is then created when the first exchange is sent, with the systemId and password of the endpoint. See the allowSystemIdAndPasswordFromHeaders option to take them from the message headers instead.",
           "title": "Lazy Session Creation",
           "required": false,
           "deprecated": false
@@ -85777,6 +85889,24 @@
           "type": "object",
           "description": "These headers will be passed to the proxy server while establishing the connection.",
           "title": "Proxy Headers",
+          "required": false,
+          "deprecated": false
+        },
+        "allowSystemIdAndPasswordFromHeaders": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether a producer with lazySessionCreation\u003dtrue may take the system id and the password, with which it connects to the SMSC, from the \u0027CamelSmppSystemId\u0027 and \u0027CamelSmppPassword\u0027 headers of the first exchange. When both headers are present, the producer connects with them in place of the systemId and password of the endpoint, and keeps using them when it reconnects. This is disabled by default, and the headers are then ignored. Enable this only when the route sets these headers itself.",
+          "title": "Allow System Id And Password From Headers",
+          "required": false,
+          "deprecated": false
+        },
+        "hostnameVerification": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for.",
+          "title": "Hostname Verification",
           "required": false,
           "deprecated": false
         },
@@ -85969,7 +86099,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Sessions can be lazily created to avoid exceptions, if the SMSC is not available when the Camel producer is started. Camel will check the in message headers \u0027CamelSmppSystemId\u0027 and \u0027CamelSmppPassword\u0027 of the first exchange. If they are present, Camel will use these data to connect to the SMSC.",
+          "description": "Sessions can be lazily created to avoid exceptions, if the SMSC is not available when the Camel producer is started. The session is then created when the first exchange is sent, with the systemId and password of the endpoint. See the allowSystemIdAndPasswordFromHeaders option to take them from the message headers instead.",
           "title": "Lazy Session Creation",
           "required": false,
           "deprecated": false
@@ -86273,6 +86403,24 @@
           "type": "object",
           "description": "These headers will be passed to the proxy server while establishing the connection.",
           "title": "Proxy Headers",
+          "required": false,
+          "deprecated": false
+        },
+        "allowSystemIdAndPasswordFromHeaders": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether a producer with lazySessionCreation\u003dtrue may take the system id and the password, with which it connects to the SMSC, from the \u0027CamelSmppSystemId\u0027 and \u0027CamelSmppPassword\u0027 headers of the first exchange. When both headers are present, the producer connects with them in place of the systemId and password of the endpoint, and keeps using them when it reconnects. This is disabled by default, and the headers are then ignored. Enable this only when the route sets these headers itself.",
+          "title": "Allow System Id And Password From Headers",
+          "required": false,
+          "deprecated": false
+        },
+        "hostnameVerification": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for.",
+          "title": "Hostname Verification",
           "required": false,
           "deprecated": false
         },
@@ -90162,7 +90310,7 @@
         "headerFilterStrategy": {
           "kind": "parameter",
           "type": "object",
-          "description": "To use a custom HeaderFilterStrategy to filter headers mapped to and from the Camel message. By default the internal Camel and camel header namespace (case-insensitive) is filtered out from inbound SOAP headers.",
+          "description": "To use a custom HeaderFilterStrategy to filter headers mapped to and from the Camel message. By default the internal Camel and camel header namespace (case-insensitive) is filtered out from inbound SOAP headers, and the default message filter does not write it into outbound SOAP headers.",
           "title": "Header Filter Strategy",
           "required": false,
           "deprecated": false
@@ -90921,7 +91069,7 @@
           "kind": "parameter",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Specifies whether a connection to an unknown host should fail or not. This value is only checked when the property knownHosts is set.",
+          "description": "Specifies whether a connection to a server whose host has no entry without a marker in the known_hosts resource should fail or not. This value is only checked when the property knownHostsResource is set. A server whose host has entries without a marker is always rejected when it presents a key that none of them lists, and a key listed in a matching revoked entry is always rejected.",
           "title": "Fail On Unknown Host",
           "required": false,
           "deprecated": false
@@ -90929,7 +91077,7 @@
         "knownHostsResource": {
           "kind": "parameter",
           "type": "string",
-          "description": "Sets the resource path for a known_hosts file",
+          "description": "Sets the resource path for a known_hosts file used to verify the SSH server host key. The file uses the OpenSSH known_hosts format, and its entries are matched against the host and port configured on the endpoint. A resource that cannot be read, or that has a line that cannot be read, makes every connection fail. When not set, the client does not verify the server host key against a known_hosts file.",
           "title": "Known Hosts Resource",
           "required": false,
           "deprecated": false
@@ -92629,6 +92777,23 @@
           "title": "Authorization Token",
           "required": true,
           "deprecated": false
+        },
+        "webhookSecretToken": {
+          "kind": "parameter",
+          "type": "string",
+          "description": "The secret token that Telegram sends in the X-Telegram-Bot-Api-Secret-Token header of every webhook request. In webhook mode, Camel registers the webhook with this token, and rejects a webhook request that does not carry it with HTTP 403. Only the characters A-Z, a-z, 0-9, _ and - are allowed, up to 256 characters. When not set, a token derived from the authorization token is used. Set it when the webhook is registered outside Camel, and register the webhook with the same secret_token.",
+          "title": "Webhook Secret Token",
+          "required": false,
+          "deprecated": false
+        },
+        "webhookSecretTokenEnabled": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether, in webhook mode, Camel registers the webhook with a secret token and rejects a webhook request that does not carry it. Set it to false to restore the behaviour of earlier versions, where the webhook was registered without a secret token and webhook requests were not verified.",
+          "title": "Webhook Secret Token Enabled",
+          "required": false,
+          "deprecated": false
         }
       }
     },
@@ -92787,6 +92952,15 @@
           "defaultValue": "10",
           "description": "The Thrift server consumer max thread pool size",
           "title": "Max Pool Size",
+          "required": false,
+          "deprecated": false
+        },
+        "muteException": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "If enabled and an Exchange failed processing on the consumer side, the Thrift client receives a generic error that does not contain the exception\u0027s message. An exception that the Thrift method declares in the IDL is still sent as it is.",
+          "title": "Mute Exception",
           "required": false,
           "deprecated": false
         },
@@ -96980,8 +97154,17 @@
         "webhookSecret": {
           "kind": "parameter",
           "type": "string",
-          "description": "The app secret used to verify the X-Hub-Signature-256 signature of inbound webhook event payloads (from the Meta/WhatsApp app dashboard). When set, event callbacks with a missing or invalid signature are rejected with HTTP 403; when not set, no signature verification is performed.",
+          "description": "The app secret used to verify the X-Hub-Signature-256 signature of inbound webhook event payloads (from the Meta/WhatsApp app dashboard). An event callback with a missing or invalid signature is rejected with HTTP 403. Required in webhook mode, unless webhookVerification is false.",
           "title": "Webhook Secret",
+          "required": false,
+          "deprecated": false
+        },
+        "webhookVerification": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether, in webhook mode, the X-Hub-Signature-256 signature of every event callback is verified with webhookSecret. When true, the webhook route fails to start without webhookSecret. Set it to false to accept event callbacks without verifying their signature, for example in development.",
+          "title": "Webhook Verification",
           "required": false,
           "deprecated": false
         }
@@ -97456,15 +97639,6 @@
           "required": false,
           "deprecated": false
         },
-        "secureProcessing": {
-          "kind": "parameter",
-          "type": "boolean",
-          "defaultValue": "true",
-          "description": "Feature for XML secure processing (see javax.xml.XMLConstants). This is enabled by default. However, when using Saxon Professional you may need to turn this off to allow Saxon to be able to use Java extension functions.",
-          "title": "Secure Processing",
-          "required": false,
-          "deprecated": false
-        },
         "transformerFactory": {
           "kind": "parameter",
           "type": "object",
@@ -97502,6 +97676,15 @@
           "type": "object",
           "description": "A consumer to messages generated during XSLT transformations.",
           "title": "Xslt Message Logger",
+          "required": false,
+          "deprecated": false
+        },
+        "secureProcessing": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Feature for XML secure processing (see javax.xml.XMLConstants). This is enabled by default. However, when using Saxon Professional you may need to turn this off to allow Saxon to be able to use Java extension functions. Note that turning it off also restores the previous, unrestricted parsing of a Source message body that is still to be parsed, so only do so for trusted input.",
+          "title": "Secure Processing",
           "required": false,
           "deprecated": false
         }
@@ -98734,15 +98917,6 @@
           "required": false,
           "deprecated": false
         },
-        "secureProcessing": {
-          "kind": "parameter",
-          "type": "boolean",
-          "defaultValue": "true",
-          "description": "Feature for XML secure processing (see javax.xml.XMLConstants). This is enabled by default. However, when using Saxon Professional you may need to turn this off to allow Saxon to be able to use Java extension functions.",
-          "title": "Secure Processing",
-          "required": false,
-          "deprecated": false
-        },
         "transformerFactory": {
           "kind": "parameter",
           "type": "object",
@@ -98780,6 +98954,15 @@
           "type": "object",
           "description": "A consumer to messages generated during XSLT transformations.",
           "title": "Xslt Message Logger",
+          "required": false,
+          "deprecated": false
+        },
+        "secureProcessing": {
+          "kind": "parameter",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Feature for XML secure processing (see javax.xml.XMLConstants). This is enabled by default. However, when using Saxon Professional you may need to turn this off to allow Saxon to be able to use Java extension functions. Note that turning it off also restores the previous, unrestricted parsing of a Source message body that is still to be parsed, so only do so for trusted input.",
+          "title": "Secure Processing",
           "required": false,
           "deprecated": false
         }

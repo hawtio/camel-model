@@ -2089,6 +2089,15 @@
           "required": false,
           "deprecated": false
         },
+        "allowPartClassFromHeader": {
+          "kind": "attribute",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Whether the CamelJaxbPartClass and CamelJaxbPartNamespace headers are used, when set, instead of the partClass and partNamespace options when marshalling and unmarshalling. Enable it only when the route sets these headers itself, not on routes that receive them from external systems.",
+          "title": "Allow Part Class From Header",
+          "required": false,
+          "deprecated": false
+        },
         "namespacePrefix": {
           "kind": "attribute",
           "type": "object",
