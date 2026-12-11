@@ -1,0 +1,84 @@
+name: Dependabot Camel Model
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-model:
+    runs-on: ubuntu-latest
+    if: github.actor == 'dependabot[bot]'
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check if Camel Catalog update
+        id: check-dep
+        if: steps.metadata.outputs.package-ecosystem == 'maven' && contains(steps.metadata.outputs.dependency-names, 'org.apache.camel:camel-catalog')
+        run: echo "is_camel_update=true" >> $GITHUB_OUTPUT
+
+      - name: Checkout PR branch
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Set up Java
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Set up Node
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Enable Yarn v4
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        run: |
+          corepack enable
+          yarn -v
+
+      - name: Install dependencies
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        run: yarn install
+
+      - name: Extract Camel version
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        run: |
+          CAMEL_VERSION=$(node scripts/get-camel-version.js)
+          echo "Detected Camel version: $CAMEL_VERSION"
+          echo "CAMEL_VERSION=$CAMEL_VERSION" >> $GITHUB_ENV
+
+      - name: Generate Camel model
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        run: yarn generate:camel-model
+
+      - name: Format generated files
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        run: yarn format:fix
+
+      - name: Commit and push changes
+        if: steps.check-dep.outputs.is_camel_update == 'true'
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add .
+            git commit -m "feat: upgrade Apache Camel model to $CAMEL_VERSION"
+            git push
+          else
+            echo "No changes detected."
+          fi
