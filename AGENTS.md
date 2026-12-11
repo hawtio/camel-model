@@ -36,10 +36,11 @@ This repository publishes the [`@hawtio/camel-model`](https://www.npmjs.com/pack
 
 Read these documents **only when the task requires it** — do not load them all upfront.
 
-| Document                       | When to read                                    |
-| ------------------------------ | ----------------------------------------------- |
-| [`README.md`](README.md)       | Project overview, install, and usage            |
-| [`releasing.md`](releasing.md) | Release procedure and Camel model upgrade steps |
+| Document                                                   | When to read                                |
+| ---------------------------------------------------------- | ------------------------------------------- |
+| [`README.md`](README.md)                                   | Project overview, install, and usage        |
+| [`docs/automated-releases.md`](docs/automated-releases.md) | Automated release architecture and pipeline |
+| [`docs/releasing.md`](docs/releasing.md)                   | Manual release procedure and fallback guide |
 
 ## Essential Commands
 
@@ -72,7 +73,7 @@ When upgrading the Camel version:
 3. Update the `version` field in [`package.json`](package.json) to match.
 4. Commit with a message such as `feat: upgrade Apache Camel model to X.Y.Z`.
 
-See [`releasing.md`](releasing.md) for the full release procedure.
+See [`docs/releasing.md`](docs/releasing.md) for the manual release procedure and [`docs/automated-releases.md`](docs/automated-releases.md) for the automated release architecture.
 
 ## Code Style
 
