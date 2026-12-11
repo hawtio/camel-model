@@ -261,7 +261,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -474,7 +474,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -687,7 +687,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -970,6 +970,20 @@
           "defaultValue": "classpath:camel-mock/**",
           "description": "Used for inclusive filtering of mock data from directories. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma.",
           "title": "Mock Include Pattern",
+          "required": false,
+          "deprecated": false
+        },
+        "externalReferences": {
+          "kind": "attribute",
+          "type": "enum",
+          "defaultValue": "all",
+          "enum": [
+            "all",
+            "local",
+            "none"
+          ],
+          "description": "Which external references ($ref) the OpenAPI specification may use: all allows any reference, local allows references to the classpath and the file system only, and none allows only references inside the document. A reference the option does not allow fails the start.",
+          "title": "External References",
           "required": false,
           "deprecated": false
         }
@@ -1264,7 +1278,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -1477,7 +1491,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -1690,7 +1704,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -2002,7 +2016,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do. This option will override what may be configured on a parent level.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -2172,7 +2186,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do.",
           "title": "Skip Binding On Error Code",
           "required": false,
@@ -2320,7 +2334,7 @@
         "producerApiDoc": {
           "kind": "attribute",
           "type": "string",
-          "description": "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid accordingly to the api document.",
+          "description": "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document.",
           "title": "Producer Api Doc",
           "required": false,
           "deprecated": false
@@ -2336,7 +2350,7 @@
         "apiContextPath": {
           "kind": "attribute",
           "type": "string",
-          "description": "Sets a leading context-path the REST API will be using.",
+          "description": "The path, such as /api-doc, where the REST DSL serves the API documentation of the REST services, as an OpenAPI document. The API documentation is only served when this option is set. This requires camel-openapi-java on the classpath. The document is JSON by default, or YAML when the request path ends with .yaml. The path is relative to contextPath, when that option is set.",
           "title": "Api Context Path",
           "required": false,
           "deprecated": false
@@ -2400,7 +2414,7 @@
         "skipBindingOnErrorCode": {
           "kind": "attribute",
           "type": "boolean",
-          "defaultValue": "false",
+          "defaultValue": "true",
           "description": "Whether to skip binding on output if there is a custom HTTP error code header. This allows to build custom error messages that do not bind to json / xml etc, as success messages otherwise will do.",
           "title": "Skip Binding On Error Code",
           "required": false,

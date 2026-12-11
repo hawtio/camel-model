@@ -38,7 +38,6 @@
             "language",
             "method",
             "mvel",
-            "ognl",
             "python",
             "python3",
             "quickjs",
@@ -47,7 +46,6 @@
             "spel",
             "tokenize",
             "variable",
-            "wasm",
             "xpath",
             "xquery",
             "xtokenize"
@@ -3258,7 +3256,7 @@
         "name": {
           "kind": "attribute",
           "type": "string",
-          "description": "Name of the Kamelet (templateId/routeId) to call. Options for the kamelet can be specified using uri syntax, eg mynamecount\u003d4\u0026type\u003dgold.",
+          "description": "Name of the Kamelet (templateId/routeId) to call. Options for the kamelet can be specified using uri syntax, eg myname?count\u003d4\u0026type\u003dgold.",
           "title": "Name",
           "required": true,
           "deprecated": false
@@ -3325,7 +3323,7 @@
           "type": "string",
           "description": "The underlying model name used by the tokenizer. Providing this switches to computing segment sizes in terms of tokens.",
           "title": "Model Name",
-          "required": true,
+          "required": false,
           "deprecated": false
         }
       }
@@ -3382,7 +3380,7 @@
           "type": "string",
           "description": "The underlying model name used by the tokenizer. Providing this switches to computing segment sizes in terms of tokens.",
           "title": "Model Name",
-          "required": true,
+          "required": false,
           "deprecated": false
         }
       }
@@ -3439,7 +3437,7 @@
           "type": "string",
           "description": "The underlying model name used by the tokenizer. Providing this switches to computing segment sizes in terms of tokens.",
           "title": "Model Name",
-          "required": true,
+          "required": false,
           "deprecated": false
         }
       }
@@ -3496,7 +3494,7 @@
           "type": "string",
           "description": "The underlying model name used by the tokenizer. Providing this switches to computing segment sizes in terms of tokens.",
           "title": "Model Name",
-          "required": true,
+          "required": false,
           "deprecated": false
         }
       }
@@ -3553,7 +3551,7 @@
           "type": "string",
           "description": "The underlying model name used by the tokenizer. Providing this switches to computing segment sizes in terms of tokens.",
           "title": "Model Name",
-          "required": true,
+          "required": false,
           "deprecated": false
         }
       }
@@ -3772,7 +3770,7 @@
         "logLanguage": {
           "kind": "attribute",
           "type": "string",
-          "description": "The language to use for evaluating the log message, such as simple, groovy, or ognl.",
+          "description": "The language to use for evaluating the log message, such as simple or groovy.",
           "title": "Log Language",
           "required": false,
           "deprecated": false
@@ -5528,7 +5526,7 @@
         "delayPattern": {
           "kind": "attribute",
           "type": "string",
-          "description": "Sets the delay pattern for redeliveries using a pattern such as \u00270:1000;5:5000;10:30000\u0027 where each entry maps a redelivery count to a delay in milliseconds (e.g. redeliveries 0-4 use 1s delay, 5-9 use 5s, 10 use 30s).",
+          "description": "Sets the delay pattern for redeliveries using a pattern such as \u00270:1000;5:5000;10:30000\u0027 where each entry maps a redelivery count to a delay in milliseconds (e.g. redeliveries 0-4 use 1s delay, 5-9 use 5s, 10+ use 30s).",
           "title": "Delay Pattern",
           "required": false,
           "deprecated": false
@@ -5676,7 +5674,7 @@
         "pattern": {
           "kind": "attribute",
           "type": "string",
-          "description": "Name or pattern of headers to remove. The pattern supports exact match, wildcard (pattern ends with ), and regular expression (all case-insensitive).",
+          "description": "Name or pattern of headers to remove. The pattern supports exact match, wildcard (pattern ends with *), and regular expression (all case-insensitive).",
           "title": "Pattern",
           "required": true,
           "deprecated": false
@@ -5684,7 +5682,7 @@
         "excludePattern": {
           "kind": "attribute",
           "type": "string",
-          "description": "Name or pattern of headers to not remove. You can use comma to separate multiple patterns.",
+          "description": "Name or pattern of headers to not remove. The pattern supports exact match, wildcard (pattern ends with *), and regular expression (all case-insensitive). To keep several headers, use a regular expression such as header1|header3.",
           "title": "Exclude Pattern",
           "required": false,
           "deprecated": false
@@ -5737,7 +5735,7 @@
         "pattern": {
           "kind": "attribute",
           "type": "string",
-          "description": "Name or pattern of properties to remove. Supports exact match, wildcard (ending with ), and regular expression (all case-insensitive).",
+          "description": "Name or pattern of properties to remove. Supports exact match, wildcard (ending with *), and regular expression (all case-insensitive).",
           "title": "Pattern",
           "required": true,
           "deprecated": false
@@ -5745,7 +5743,7 @@
         "excludePattern": {
           "kind": "attribute",
           "type": "string",
-          "description": "Name or pattern of properties to not remove. You can use comma to separate multiple patterns.",
+          "description": "Name or pattern of properties to not remove. Supports exact match, wildcard (ending with *), and regular expression (all case-insensitive). To keep several properties, use a regular expression such as prop1|prop3.",
           "title": "Exclude Pattern",
           "required": false,
           "deprecated": false
@@ -8569,7 +8567,7 @@
         "maxQueueSize": {
           "kind": "attribute",
           "type": "integer",
-          "description": "Sets the maximum number of tasks in the work queue. Use -1 or Integer.MAX_VALUE for an unbounded queue.",
+          "description": "Sets the maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task goes directly to a thread, up to maxPoolSize threads, and then the rejected policy applies. Use Integer.MAX_VALUE for an unbounded queue. For a scheduled thread pool, 0 or -1 means the queue is not limited.",
           "title": "Max Queue Size",
           "required": false,
           "deprecated": false
@@ -8693,7 +8691,7 @@
         "maxQueueSize": {
           "kind": "attribute",
           "type": "integer",
-          "description": "Sets the maximum number of tasks in the work queue. Use -1 or Integer.MAX_VALUE for an unbounded queue.",
+          "description": "Sets the maximum number of tasks in the work queue. Use 0 or -1 for no work queue: each task goes directly to a thread, up to maxPoolSize threads, and then the rejected policy applies. Use Integer.MAX_VALUE for an unbounded queue.",
           "title": "Max Queue Size",
           "required": false,
           "deprecated": false
@@ -8861,9 +8859,12 @@
     "throwException": {
       "type": "object",
       "title": "Throw Exception",
-      "group": "error,errorhandling",
+      "group": "eip,error,errorhandling",
       "icon": "generic24.png",
       "description": "Throws an exception during route processing, either creating a new exception instance or re-throwing an existing one",
+      "acceptInput": "true",
+      "acceptOutput": "false",
+      "nextSiblingAddedAsChild": "true",
       "properties": {
         "id": {
           "kind": "attribute",
