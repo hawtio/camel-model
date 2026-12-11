@@ -39,7 +39,7 @@ yarn test
 
 To release the `@hawtio/camel-model` package, follow these steps:
 
-1. Manually increase the `version` in [package.json](./package.json). (Currently, we don't use any automation tool for increasing versions yet.)
+1. Manually increase the `version` in [package.json](../package.json). (Currently, we don't use any automation tool for increasing versions yet.)
 
    ```diff
     {
